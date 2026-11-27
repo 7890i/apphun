@@ -1,1 +1,116 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AppHunt — каталог приложений</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090812;color:white;font-family:Arial,sans-serif}
+header{padding:22px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #29243b}
+.logo{font-size:28px;font-weight:bold;color:#a78bfa}
+.logo span{color:white}
+header a{color:#c4b5fd;text-decoration:none}
+.hero{text-align:center;padding:65px 15px 35px}
+.hero h1{font-size:clamp(35px,6vw,58px);margin:0}
+.hero h1 span{color:#a78bfa}
+.hero p{color:#aaa4bd}
+.search{width:min(600px,95%);padding:17px;border-radius:13px;border:1px solid #514071;background:#171426;color:white;font-size:16px;margin-top:22px}
+.categories{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;padding:20px}
+.category{padding:11px 15px;border:1px solid #39304f;background:#171426;color:white;border-radius:20px;cursor:pointer}
+.category.active{background:#7548d9}
+main{max-width:1200px;margin:auto;padding:20px}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:17px}
+.app{background:#171426;border:1px solid #302943;border-radius:18px;padding:20px}
+.app:hover{border-color:#986cff}
+.app-icon{font-size:42px}
+.app h3{margin:12px 0 7px}
+.app p{color:#aaa4bd;font-size:14px;min-height:35px}
+.download{display:block;text-align:center;text-decoration:none;background:#7548d9;color:white;padding:13px;border-radius:10px;margin-top:15px;font-weight:bold}
+.download:hover{background:#9067f0}
+footer{text-align:center;padding:35px;color:#77718c}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">App<span>Hunt</span></div>
+<a href="#catalog">Каталог</a>
+</header>
+<section class="hero">
+<h1>Найди своё <span>приложение</span></h1>
+<p>34 приложения в одном каталоге</p>
+<input class="search" id="search" placeholder="🔎 Поиск приложения..." oninput="render()">
+</section>
+<nav class="categories" id="categories"></nav>
+<main id="catalog">
+<h2>Все приложения</h2>
+<div class="apps" id="apps"></div>
+</main>
+<footer>AppHunt © 2026 · Официальные источники приложений</footer>
+<script>
+const data=[
+["VK","Соцсети и общение","💬","Социальная сеть","https://vk.com"],
+["VK Мессенджер","Соцсети и общение","✉️","Сообщения и звонки","https://vk.com"],
+["VK Видео","Соцсети и общение","🎬","Видео и трансляции","https://vk.com/video"],
+["Одноклассники","Соцсети и общение","🟠","Общение с друзьями","https://ok.ru"],
+["MAX","Соцсети и общение","💠","Мессенджер","https://max.ru"],
+["Дзен","Соцсети и общение","📰","Статьи и видео","https://dzen.ru"],
+["Rave","Соцсети и общение","🎉","Совместный просмотр","https://rave.io"],
+["Яндекс Музыка","Музыка и видео","🎵","Музыка и подкасты","https://music.yandex.ru"],
+["VK Музыка","Музыка и видео","🎧","Музыкальный сервис","https://vk.com/music"],
+["Звук","Музыка и видео","🎼","Музыка и аудио","https://zvuk.com"],
+["RUTUBE","Музыка и видео","▶️","Видеохостинг","https://rutube.ru"],
+["Okko","Музыка и видео","🍿","Фильмы и сериалы","https://okko.tv"],
+["PREMIER","Музыка и видео","📺","Фильмы и сериалы","https://premier.one"],
+["Авито","Магазины и сервисы","🛍️","Объявления и покупки","https://avito.ru"],
+["Юла","Магазины и сервисы","🪁","Сервис объявлений","https://youla.ru"],
+["Лента","Магазины и сервисы","🛒","Покупки продуктов","https://lenta.com"],
+["Купер","Магазины и сервисы","🚚","Доставка товаров","https://kuper.ru"],
+["Домклик","Магазины и сервисы","🏠","Сервисы недвижимости","https://domclick.ru"],
+["СберБанк Онлайн","Банки и финансы","💚","Банковские услуги","https://sberbank.ru"],
+["Т-Банк","Банки и финансы","🟡","Финансовые сервисы","https://tbank.ru"],
+["ВТБ Онлайн","Банки и финансы","🔵","Банковские услуги","https://vtb.ru"],
+["Альфа-Банк","Банки и финансы","🔴","Банковские услуги","https://alfabank.ru"],
+["МТС Банк","Банки и финансы","📱","Банковские услуги","https://mtsbank.ru"],
+["Совкомбанк","Банки и финансы","🏦","Финансовые сервисы","https://sovcombank.ru"],
+["Газпромбанк","Банки и финансы","💳","Банковские услуги","https://gazprombank.ru"],
+["ЮMoney","Банки и финансы","💰","Электронный кошелёк","https://yoomoney.ru"],
+["СберИнвестиции","Банки и финансы","📈","Инвестиционный сервис","https://sberbank.ru"],
+["Яндекс","Другие приложения","🟡","Поиск и сервисы","https://ya.ru"],
+["Почта Mail.ru","Другие приложения","📧","Электронная почта","https://mail.ru"],
+["Облако Mail.ru","Другие приложения","☁️","Облачное хранилище","https://cloud.mail.ru"],
+["РЖД Пассажирам","Другие приложения","🚆","Железнодорожные билеты","https://rzd.ru"],
+["Аэрофлот","Другие приложения","✈️","Авиаперелёты","https://aeroflot.ru"],
+["S7 Airlines","Другие приложения","🛫","Авиаперелёты","https://s7.ru"],
+["Yota","Другие приложения","📶","Мобильная связь","https://yota.ru"]
+];
+const cats=["Все","Соцсети и общение","Музыка и видео","Магазины и сервисы","Банки и финансы","Другие приложения"];
+let selected="Все";
+const categoryBox=document.getElementById("categories");
+cats.forEach(c=>{
+let b=document.createElement("button");
+b.className="category"+(c==="Все"?" active":"");
+b.textContent=c;
+b.onclick=()=>{
+selected=c;
+document.querySelectorAll(".category").forEach(x=>x.classList.toggle("active",x.textContent===c));
+render();
+};
+categoryBox.appendChild(b);
+});
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let filtered=data.filter(a=>(selected==="Все"||a[1]===selected)&&a[0].toLowerCase().includes(q));
+document.getElementById("apps").innerHTML=filtered.map(a=>`
+<article class="app">
+<div class="app-icon">${a[2]}</div>
+<h3>${a[0]}</h3>
+<p>${a[3]}</p>
+<a class="download" href="${a[4]}" target="_blank" rel="noopener noreferrer">СКАЧАТЬ ↗</a>
+</article>`).join("");
+}
+render();
+</script>
+</body>
+</html>
